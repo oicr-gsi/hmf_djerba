@@ -6,6 +6,7 @@ Test of the HMF expression helper
 
 import logging
 import os
+import re
 import unittest
 from configparser import ConfigParser
 from shutil import copy
@@ -49,6 +50,11 @@ class TestExpressionHelper(PluginTesterHMF):
         configured = loader.load(self.HELPER_NAME, ws).configure(cp)
         expected = ConfigParser()
         expected.read(os.path.join(self.data_dir, self.INI_NAME_EXPECTED))
+        tcga_enscon = configured.get('hmf.expression_helper', 'tcga_enscon')
+        expr = 'hmf/expression_helper/ensembl_conversion_hg38_v23.txt$'
+        self.assertTrue(re.search(expr, tcga_enscon))
+        self.assertTrue(os.path.exists(tcga_enscon))
+        configured.set('hmf.expression_helper', 'tcga_enscon', 'PLACEHOLDER')
         self.assertEqual(configured, expected)
 
     def testExtract(self):
@@ -80,11 +86,11 @@ class TestExpressionHelper(PluginTesterHMF):
         # load the helper and run its 'extract' method
         loader.load(self.HELPER_NAME, ws).extract(cp)
         expected = {
-            'data_expression_percentile_comparison.txt': '37590d6c89551168df68c41a82102785',
-            'data_expression_percentile_tcga.json': '167c651c6169036b0ad5e9463d8b257c',
-            'data_expression_percentile_tcga.txt': 'f03f33165f615e53e89f5523509684e6',
-            'data_expression_zscores_comparison.txt': '7d9748e36a4730b5f359f9554d4f5b7c',
-            'data_expression_zscores_tcga.txt': '15fb4fc902a364369dd943d29a97d9c2'
+            'data_expression_percentile_comparison.txt': 'c01380a010ce032d4c10127ec242bf9c',
+            'data_expression_percentile_tcga.json': 'c6a8be32e4ea37725f60f40db6d94870',
+            'data_expression_percentile_tcga.txt': 'be451434649ae7bdb59ac785be59c4ff',
+            'data_expression_zscores_comparison.txt': 'bef2fcd22d4ed1fe057c0b7794048beb',
+            'data_expression_zscores_tcga.txt': '60ac35db6b02caa975da68e5c4606154'
         }
         for name in expected:
             out_path = os.path.join(work_dir, name)
