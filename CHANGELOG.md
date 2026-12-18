@@ -1,7 +1,7 @@
 # CHANGELOG
 
-## UNRELEASED
-- Pinned the Djerba requirement to v1.13.3, and ported the relevant changes from Djerba v1.13.2 and v1.13.3:
+## v0.0.6: 2026-12-21
+- Pinned the Djerba requirement to v1.13.4, and ported the relevant changes from Djerba v1.13.2/3/4
 - Genomic landscape plugin: updated `OncoTree.json` to `oncotree_2025_10_03`.
 - Genomic landscape plugin: support merged `tcga_code` values (e.g. `luad|lusc`).
 - Expression helper: transform GEP TPM values to log2(TPM + 0.001), rounded to 4 decimals, before comparison with RODiC TPM-data, which is stored on that scale.
@@ -10,8 +10,10 @@
 - Expression helper: write genes not found in the TCGA comparator to `data_expression_tcga_unmatched.txt`. SNV/indel and CNV plugins log a warning for each reported gene with no expression value (displayed as NA).
 - Expression helper: added a warning when gene IDs in the sample GEP results are not found in the GEP reference.
 - Expression helper: updated GEP reference to TPM (`gep_reference_tpm.txt.gz`).
+- Expression helper: Removed dependency on provenance_reader
 - GCGI-1808: Updated OncoKB links to _TERT_ promoter mutations.
 - Reinstated purity reporting thresholds in the genomic landscape plugin: HRD requires purity >=50% for FFPE samples and >=30% otherwise; MSI requires purity >=50%. Purity is read from the `cnv_purple` plugin's `purity_ploidy.json`, or the `purity` config parameter.
+
 
 ## v0.0.5: 2026-08-24
 - Pinned the Djerba requirement to v1.13.0.
