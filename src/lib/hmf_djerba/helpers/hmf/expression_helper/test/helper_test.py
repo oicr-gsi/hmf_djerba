@@ -6,11 +6,13 @@ Test of the HMF expression helper
 
 import logging
 import os
+import re
 import unittest
 from configparser import ConfigParser
 from shutil import copy
 from djerba.core.loaders import helper_loader
 from djerba.core.workspace import workspace
+from hmf_djerba.helpers.hmf.expression_helper.helper import main as helper_main
 from hmf_djerba.plugins.plugin_tester_hmf import PluginTesterHMF
 from hmf_djerba.util.environment import hmf_directory_finder
 
@@ -48,6 +50,11 @@ class TestExpressionHelper(PluginTesterHMF):
         configured = loader.load(self.HELPER_NAME, ws).configure(cp)
         expected = ConfigParser()
         expected.read(os.path.join(self.data_dir, self.INI_NAME_EXPECTED))
+        tcga_enscon = configured.get('hmf.expression_helper', 'tcga_enscon')
+        expr = 'hmf/expression_helper/ensembl_conversion_hg38_v23.txt$'
+        self.assertTrue(re.search(expr, tcga_enscon))
+        self.assertTrue(os.path.exists(tcga_enscon))
+        configured.set('hmf.expression_helper', 'tcga_enscon', 'PLACEHOLDER')
         self.assertEqual(configured, expected)
 
     def testExtract(self):
@@ -72,14 +79,18 @@ class TestExpressionHelper(PluginTesterHMF):
             msg = "Ensembl conversion file '{0}' does not exist; ".format(enscon)+\
                 "check PYTHON_VERSION variable in TestExpressionHelper"
             raise RuntimeError(msg)
+        # TCGA Ensembl conversion file is not in the test data INI; take it from the source directory
+        helper_dir = os.path.dirname(os.path.dirname(os.path.realpath(__file__))) # go 2 directories up
+        tcga_enscon = os.path.join(helper_dir, helper_main.TCGA_ENSCON_DEFAULT)
+        cp.set(self.HELPER_NAME, helper_main.TCGA_ENSCON_KEY, tcga_enscon)
         # load the helper and run its 'extract' method
         loader.load(self.HELPER_NAME, ws).extract(cp)
         expected = {
-            'data_expression_percentile_comparison.txt': '761f14e0b4b96fc386fa17d67e1fbc03',
-            'data_expression_percentile_tcga.json': 'f97131c11d95c9d29d7c327a2d0eb06d',
-            'data_expression_percentile_tcga.txt': 'fa292b6606be6221e1bcc3b4aa8808a1',
-            'data_expression_zscores_comparison.txt': 'a10d5fe3de528ef21934690d33173354',
-            'data_expression_zscores_tcga.txt': 'dbd23c232dbb59c0cd24c95f4a7b1c73'
+            'data_expression_percentile_comparison.txt': 'c01380a010ce032d4c10127ec242bf9c',
+            'data_expression_percentile_tcga.json': 'c6a8be32e4ea37725f60f40db6d94870',
+            'data_expression_percentile_tcga.txt': 'be451434649ae7bdb59ac785be59c4ff',
+            'data_expression_zscores_comparison.txt': 'bef2fcd22d4ed1fe057c0b7794048beb',
+            'data_expression_zscores_tcga.txt': '60ac35db6b02caa975da68e5c4606154'
         }
         for name in expected:
             out_path = os.path.join(work_dir, name)

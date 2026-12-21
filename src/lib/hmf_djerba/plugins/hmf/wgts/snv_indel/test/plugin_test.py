@@ -29,6 +29,8 @@ class TestSnvIndelPlugin(PluginTesterHMF):
     def redact_json_data(self, data):
         """replaces empty method from testing.tools"""
         del data['results']['vaf_plot']
+        if 'gene_information_merger' in data['merge_inputs']:
+            data['merge_inputs']['gene_information_merger'] = self.PLACEHOLDER
         return data 
 
 if __name__ == '__main__':
